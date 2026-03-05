@@ -1,11 +1,114 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Web Interaktif Anime.js v4">
+  <nav id="navbar-inner" class="fixed top-0 left-1/2 -translate-x-1/2 w-full z-50 flex items-center justify-between px-8 py-6 border border-transparent transition-all duration-500 ease-out">
+    <h1 class="text-2xl font-bold text-white tracking-widest">LogoKu.</h1>
+    
+    <div class="hidden md:flex gap-8 text-zinc-400 text-sm font-medium tracking-wide">
+      <a href="#" class="hover:text-white transition-colors">Beranda</a>
+      <a href="#" class="hover:text-white transition-colors">Tentang</a>
+      <a href="#" class="hover:text-white transition-colors">Kontak</a>
+    </div>
+  </nav>
+
+  <div id="particle-container" class="fixed inset-0 z-0 pointer-events-none overflow-hidden"></div>
+
+  <main class="relative z-10 flex flex-col items-center justify-center min-h-screen">
+    <h2 class="text-6xl font-bold text-white mb-4 tracking-tighter">
+      Halo, Dunia!
+    </h2>
+    <p class="text-zinc-400 text-lg">
+      Tailwind CSS v4 dan Anime.js v4 sudah bekerja sempurna.
+    </p>
+  </main>
+
+  <div class="relative z-10 h-screen bg-zinc-900 flex items-center justify-center border-t border-white/5">
+    <p class="text-white text-xl">Coba scroll ke atas & bawah untuk melihat efek Navbar!</p>
+  </div>
 </Layout>
+
+<script>
+  // @ts-nocheck
+  import Lenis from '@studio-freight/lenis';
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { animate, utils } from 'animejs';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // --- SETUP SMOOTH SCROLL ---
+  const lenis = new Lenis({
+    duration: 1.2,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), 
+  });
+
+  function raf(time) {
+    lenis.raf(time);
+    requestAnimationFrame(raf);
+  }
+  requestAnimationFrame(raf);
+
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+  gsap.ticker.lagSmoothing(0);
+
+  // --- SETUP NAVBAR GSAP ---
+  ScrollTrigger.create({
+    start: 'top -50', // Animasi dimulai saat halaman di-scroll 50px ke bawah
+    end: 99999,
+    toggleClass: {
+      targets: '#navbar-inner',
+      // Class ini akan disuntikkan saat scroll ke bawah:
+      // Lebar mengecil, turun sedikit dari atas, melengkung penuh (pil), background kaca gelap
+      className: '!w-[90%] md:!w-[70%] !top-6 !py-4 bg-zinc-950/80 backdrop-blur-md !border-white/10 shadow-2xl rounded-full'
+    }
+  });
+
+  // --- SETUP PARTIKEL ANIME.JS V4 ---
+  const container = document.getElementById('particle-container');
+  const particleCount = 50; 
+
+  if (container) {
+    for (let i = 0; i < particleCount; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle-dot absolute w-2 h-2 bg-indigo-500 rounded-full opacity-60 blur-[1px]';
+      p.style.left = `${Math.random() * 100}vw`;
+      p.style.top = `${Math.random() * 100}vh`;
+      container.appendChild(p);
+    }
+
+    // Animasi melayang
+    animate('.particle-dot', {
+      x: () => utils.random(-80, 80),
+      y: () => utils.random(-80, 80),
+      scale: () => utils.random(0.5, 2),
+      ease: 'inOutQuad',
+      duration: () => utils.random(3000, 6000),
+      direction: 'alternate',
+      loop: true
+    });
+
+    // Interaksi kursor
+    document.addEventListener('mousemove', (e) => {
+      const mouseX = e.clientX;
+      const mouseY = e.clientY;
+
+      animate('.particle-dot', {
+        x: (el) => {
+          const rect = el.getBoundingClientRect();
+          const dx = rect.left - mouseX;
+          return Math.abs(dx) < 120 ? dx * 0.5 : 0; 
+        },
+        y: (el) => {
+          const rect = el.getBoundingClientRect();
+          const dy = rect.top - mouseY;
+          return Math.abs(dy) < 120 ? dy * 0.5 : 0;
+        },
+        duration: 600,
+        ease: 'outExpo'
+      });
+    });
+  }
+</script>
